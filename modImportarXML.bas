@@ -465,3 +465,42 @@ Private Function MapOperacao(ByVal cfop As String, ByVal crt As String, ByVal in
         MapOperacao = "Venda de Produção p/ Indústria / Revenda"
     End If
 End Function
+
+Public Sub SimularNCM_Pesquisado()
+    Dim wsC As Worksheet, wsS As Worksheet
+    Dim ncmLimpo As String
+    On Error GoTo ErrHandler
+
+    Set wsC = ThisWorkbook.Worksheets("Consulta NCM (Enquadramento)")
+    Set wsS = ThisWorkbook.Worksheets("Simulador RT 2027")
+    ncmLimpo = ApenasDigitos(CStr(wsC.Range("A7").Value))
+
+    If Len(ncmLimpo) <> 8 Then
+        MsgBox "Digite um NCM válido de 8 dígitos na célula azul A7 antes de simular.", vbExclamation, "Consulta NCM"
+        Exit Sub
+    End If
+
+    Application.ScreenUpdating = False
+    wsS.Unprotect SENHA_PLANILHA
+    wsS.Range("B23").Value = ncmLimpo
+    wsS.EnableSelection = xlNoRestrictions
+    wsS.Protect SENHA_PLANILHA
+    Application.CalculateFull
+    wsS.Activate
+    wsS.Range("B23").Select
+    Application.ScreenUpdating = True
+    Exit Sub
+
+ErrHandler:
+    On Error Resume Next
+    If Not wsS Is Nothing Then
+        wsS.EnableSelection = xlNoRestrictions
+        wsS.Protect SENHA_PLANILHA
+    End If
+    Application.ScreenUpdating = True
+    MsgBox "Erro ao enviar NCM para o Simulador: " & Err.Description, vbCritical, "Consulta NCM"
+End Sub
+
+Public Sub VoltarAoSimulador()
+    ThisWorkbook.Worksheets("Simulador RT 2027").Activate
+End Sub
