@@ -125,6 +125,7 @@ Public Sub ImportarXML_Arquivo(ByVal caminhoXML As String, Optional ByVal itemIn
     orig = ExtrairTag(blocoICMS, "orig")
     cst = ExtrairTag(blocoICMS, "CST")
     pRedBC = ToDoubleXML(ExtrairTag(blocoICMS, "pRedBC"))
+    If pRedBC = 0 Then pRedBC = ToDoubleXML(ExtrairTag(blocoICMS, "pDif"))
     modBCST = ExtrairTag(blocoICMS, "modBCST")
     vICMSST = ToDoubleXML(ExtrairTag(blocoICMS, "vICMSST"))
 
@@ -289,6 +290,9 @@ Private Function LerArquivoTexto(ByVal caminho As String) As String
 
     ' Remove UTF-8 BOM se existir
     If Left(s, 3) = Chr(239) & Chr(187) & Chr(191) Then s = Mid(s, 4)
+    s = Replace(s, vbCr, " ")
+    s = Replace(s, vbLf, " ")
+    s = Replace(s, vbTab, " ")
     LerArquivoTexto = s
 End Function
 
@@ -420,6 +424,8 @@ Private Function MapOperacao(ByVal cfop As String, ByVal crt As String, ByVal in
             MapOperacao = "Retorno de Industrialização / Conserto": Exit Function
         Case "5151", "6151", "5152", "6152"
             MapOperacao = "Transferência entre Filiais (ADC 49)": Exit Function
+        Case "5949", "6949"
+            MapOperacao = "Venda de Sucata / Outras Saídas (CFOP 5949/6949)": Exit Function
     End Select
 
     ' Uso e Consumo com ICMS-ST (DIFAL-ST, modBCST = 6)
